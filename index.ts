@@ -52,7 +52,7 @@ export default function (pi: ExtensionAPI): void {
     const { header, editor, footer } = config();
     if (header) installHeader(ctx);
     if (editor) installEditor(ctx, pi);
-    if (footer) installFooter(ctx, pi, { showStatuses: !editor });
+    if (footer) installFooter(ctx, pi, { withoutEditor: !editor });
   });
 
   pi.on("session_shutdown", async () => {

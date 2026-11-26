@@ -156,7 +156,7 @@ export function stopFooter(): void {
   footerStatuses = [];
 }
 
-export function installFooter(ctx: ExtensionContext, pi: ExtensionAPI, options: { showStatuses: boolean }): void {
+export function installFooter(ctx: ExtensionContext, pi: ExtensionAPI, options: { withoutEditor: boolean }): void {
   stopFooter();
   const mine = generation;
   const cwd = ctx.cwd;
@@ -220,7 +220,7 @@ export function installFooter(ctx: ExtensionContext, pi: ExtensionAPI, options: 
             if (gitInfo.insertions > 0) parts.push(theme.fg("success", `+${gitInfo.insertions}`));
             if (gitInfo.deletions > 0) parts.push(theme.fg("error", `-${gitInfo.deletions}`));
           }
-          if (options.showStatuses && statuses.length) parts.push(theme.fg("dim", " | "), statuses.join(theme.fg("dim", " | ")));
+          if (options.withoutEditor && statuses.length) parts.push(theme.fg("dim", " | "), statuses.join(theme.fg("dim", " | ")));
           return ` ${parts.join("")}`;
         };
 
@@ -230,6 +230,8 @@ export function installFooter(ctx: ExtensionContext, pi: ExtensionAPI, options: 
           const used = tokens === null ? "?" : formatTokenCount(Math.round(tokens));
           right = `${theme.fg("dim", `${used}/${formatTokenCount(contextWindow)}`)} ${contextBar(percent, 20, theme)}`;
         }
+        // Without the editor frame, the footer is the only place left to show the model.
+        if (options.withoutEditor && ctx.model) right = [right, theme.fg("accent", ctx.model.id)].filter(Boolean).join("  ");
 
         // Keep the footer on one line: shave the branch name first, then truncate whatever still overflows.
         const budget = Math.max(0, width - visibleWidth(right) - 1);

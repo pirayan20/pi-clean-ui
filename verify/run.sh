@@ -6,7 +6,7 @@
 #   mode: native     no UI extensions (Pi defaults)
 #         baseline   the extensions listed in OLD_UI (space-separated paths) loaded with -e
 #         local      pi install <this repo>
-#         git        pi install git:file://<this repo> (committed HEAD)
+#         git        pi install git:git://127.0.0.1/... from a local git daemon serving committed HEAD
 # Output goes to $OUT/<scenario> (default OUT=/tmp/pcu). Paths there are generic on purpose:
 # the native footer and startup lines print the working directory.
 set -euo pipefail
@@ -42,7 +42,16 @@ case $mode in
   native) ;;
   baseline) for path in ${OLD_UI:?set OLD_UI to the old extension paths}; do extensions+=(-e "$path"); done ;;
   local) "$pi_bin" install "$repo" > "$out/install.log" 2>&1 ;;
-  git) "$pi_bin" install "git:file://$repo" > "$out/install.log" 2>&1 ;;
+  git)
+    # Pi installs git sources over http(s), ssh or git://, so serve a bare clone of HEAD from a local git daemon.
+    git clone -q --bare "$repo" "$out/served/pi-clean-ui.git"
+    port=$((20000 + RANDOM % 20000))
+    git daemon --base-path="$out/served" --export-all --listen=127.0.0.1 --port=$port --reuseaddr &
+    daemon=$!
+    sleep 1
+    "$pi_bin" install "git:git://127.0.0.1:$port/pi-clean-ui.git" > "$out/install.log" 2>&1 || { kill $daemon; exit 1; }
+    kill $daemon
+    ;;
   *) echo "unknown mode $mode" >&2; exit 2 ;;
 esac
 cp "$out/agent/settings.json" "$out/settings.effective.json"

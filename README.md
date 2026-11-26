@@ -63,7 +63,7 @@ Keep only the footer:
 
 Values that are not `true` or `false` are ignored. Run `/reload` or restart Pi after changing settings.
 
-When the editor is off, extension statuses (from `ctx.ui.setStatus`) move into the footer line.
+When the editor is off, the footer also shows the model and extension statuses (from `ctx.ui.setStatus`).
 
 ## Notes
 

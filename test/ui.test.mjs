@@ -75,6 +75,7 @@ test("editor frame: model, provider, thinking and extension statuses, exact widt
   assert.match(footerLine, /demo-project on \uf418 main/, "Nerd Font branch glyph");
   assert.match(footerLine, /50k\/200k/);
   assert.doesNotMatch(footerLine, /status: ok/, "statuses move to the editor frame when it is on");
+  assert.doesNotMatch(footerLine, /demo-model/, "model shows in the editor frame, not twice");
   const editor = run.calls.editor;
   const idle = stripTerminalSequences(editor.render(100)[0]);
   assert.match(idle, /demo-model──OpenAI──high──status: ok ─$/);
@@ -90,14 +91,16 @@ test("editor frame: model, provider, thinking and extension statuses, exact widt
   await run.handlers.get("session_shutdown")();
 });
 
-test("footer alone shows extension statuses itself", async () => {
+test("footer without the editor shows extension statuses and the model itself", async () => {
   const run = start({ editor: false });
   await run.handlers.get("session_start")({}, run.ctx);
   const component = run.calls.footer({ requestRender() {} }, identity, {
     onBranchChange: () => () => {}, getGitBranch: () => null,
     getExtensionStatuses: () => new Map([["demo", "status: ok"]]),
   });
-  assert.match(stripTerminalSequences(component.render(100)[0]), /status: ok/);
+  const line = stripTerminalSequences(component.render(100)[0]);
+  assert.match(line, /status: ok/);
+  assert.match(line, /demo-model$/);
   component.dispose();
 });
 

@@ -74,11 +74,11 @@ When the editor is off, the footer also shows the model and extension statuses (
 
 ```bash
 npm test            # node --test against the Pi install on this machine
-verify/run.sh all local '{"bash":true,"editWrite":true}'
+OLD_UI="..." verify/matrix.sh   # every scenario, then verify/compare.sh
 ```
 
 The tests load the package through Pi's own `jiti`, found from `PI_PACKAGE_DIR`, the managed install under `~/.pi/agent/install`, or `npm root -g`.
 
-`verify/run.sh` starts a real Pi TUI in tmux with a throwaway profile and fixture project under `/tmp/pcu`, drives Bash, write and edit calls through a scripted model (`verify/scripted-provider.ts`, built on Pi's faux provider), resumes the session, and saves terminal captures and PNG screenshots. It needs tmux, Node and Google Chrome. Modes: `native` (no UI extensions), `baseline` (extensions listed in `OLD_UI`), `local`, and `git`.
+`verify/run.sh` starts a real Pi TUI in tmux with a throwaway profile and fixture project under `/tmp/pcu`, drives Bash, write and edit calls through a scripted model (`verify/scripted-provider.ts`, built on Pi's faux provider), resumes the session, and saves terminal captures and PNG screenshots. It needs tmux, Node and Google Chrome. Modes: `native` (no UI extensions), `baseline` (extensions listed in `OLD_UI`), `local`, and `git` (served from a local `git daemon`). `verify/matrix.sh` runs each switch alone, all on, defaults, all off, native and baseline, then `verify/compare.sh` checks the captures: all-off matches native, tool rows match the baseline byte for byte, each switch changes only its own part, and the tools changed the fixture files the same way with and without the package.
 
 See [PROVENANCE.md](PROVENANCE.md) for where the code came from.

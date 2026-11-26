@@ -4,15 +4,27 @@ A cleaner terminal UI for [Pi](https://pi.dev).
 
 ## Preview
 
+<details>
+<summary>Screenshots: default look and opt-in tool display</summary>
+
+<table>
+<tr>
+<td align="center" valign="top">
+<a href="docs/images/default.png"><img src="docs/images/default.png" alt="Default look: banner, Pi's tool rows, editor frame and Git footer" width="320" /></a>
+<br />
 Default settings: banner, editor frame and Git footer, with Pi's own tool rows.
+</td>
+<td align="center" valign="top">
+<a href="docs/images/tool-display.png"><img src="docs/images/tool-display.png" alt="Tool display on: folded Bash, numbered write, before/after edit" width="320" /></a>
+<br />
+With <code>"bash": true, "editWrite": true</code>: folded Bash, numbered write rows and a before/after edit view.
+</td>
+</tr>
+</table>
 
-![Default look: banner, Pi's tool rows, editor frame and Git footer](docs/images/default.png)
+Click a screenshot for the full size. Both come from a real Pi 1.6.0 session driven by the scripted model in <code>verify/</code>.
 
-With `"cleanUi": { "bash": true, "editWrite": true }`: folded Bash commands, numbered write rows and a before/after edit view.
-
-![Tool display on: folded Bash, numbered write, before/after edit](docs/images/tool-display.png)
-
-Both screenshots come from a real Pi 1.6.0 session driven by the scripted model in `verify/`.
+</details>
 
 ## Switches
 

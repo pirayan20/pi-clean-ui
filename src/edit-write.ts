@@ -233,6 +233,8 @@ type Context = Parameters<NonNullable<ToolRenderers["renderCall"]>>[2];
 
 /** Swap the native edit body for the numbered panel once a diff exists. Pending and error displays stay native. */
 function replaceEditPreview(component: any, theme: Theme, context: Context, resultDiff?: string): void {
+  // Only Pi's own edit call component (a Box carrying `preview`) is rewritten; another resolver's output is left alone.
+  if (typeof component?.clear !== "function" || typeof component.addChild !== "function" || !("preview" in component)) return;
   const diff = resultDiff ?? (component?.preview && !("error" in component.preview) ? component.preview.diff : undefined);
   if (typeof diff !== "string") return;
   const path = pathOf(context.args);
@@ -269,7 +271,8 @@ export function wrapWrite(base: ToolRenderers): ToolRenderers {
       const container = new Container();
       container.addChild(new Text(`${theme.fg("toolTitle", theme.bold("write"))} ${theme.fg("muted", pathOf(args))}`, 0, 0));
       const content = value(args, "content");
-      if (content === undefined) {
+      // While arguments stream, content may not exist yet; Pi's own write row shows nothing then too.
+      if (content === undefined && context.argsComplete) {
         container.addChild(new Text(theme.fg("error", "[invalid content arg - expected string]"), 0, 0));
       } else if (content) {
         container.addChild(new Spacer(1));

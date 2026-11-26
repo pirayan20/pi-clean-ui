@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Check the captures written by verify/run.sh for the scenario matrix in verify/matrix.sh.
 set -uo pipefail
-cd "${OUT:-/tmp/pcu}"
+cd "${OUT:?set OUT to the matrix output directory}"
 fail=0
 check() { if eval "$2"; then echo "ok   $1"; else echo "FAIL $1"; fail=1; fi; }
 
 # Screen text with run-specific numbers and paths removed.
-norm() { sed -E 's#/tmp/pcu/[a-z-]+/#/tmp/pcu/X/#g; s#R[0-9.]+k W[0-9.]+k CH[0-9.]+%#R W CH#; s/Took [0-9.]+s/Took Ns/; s/↓[0-9]+/↓N/' "$1"; }
+norm() { sed -E 's#[^ ]*/demo-project#X/demo-project#g; s#R[0-9.]+k W[0-9.]+k CH[0-9.]+%#R W CH#; s/Took [0-9.]+s/Took Ns/; s/↓[0-9]+/↓N/' "$1"; }
 # The chat between the prompt and the final answer: the tool rows.
 tools() { awk '/run the demo/{f=1} f; /Done: ran bash/{exit}' "$1" | sed -E 's/Took [0-9.]+s/Took Ns/'; }
 has() { grep -q -- "$2" "$1"; }
@@ -42,5 +42,13 @@ check "old banner text absent from candidate screens" "[ -s baseline-banner.txt 
 for s in local-all git-all bash-only editwrite-only; do
   check "$s: tools changed the files exactly as without the package" "diff -q native/effects.txt $s/effects.txt >/dev/null"
 done
+for s in footer-only git-all local-defaults; do
+  check "$s: footer shows Git flags at startup without any input" "grep -q '\[!\] 1Δ' $s/startup.txt"
+done
+check "reload-on: before /reload it looks like native" "! has reload-on/resumed.txt 'pi v' && ! has reload-on/resumed.txt 'middle visual rows hidden'"
+check "reload-on: after /reload banner, folded Bash, edit panel and custom footer are live" "has reload-on/reloaded.txt 'pi v' && has reload-on/reloaded.txt 'middle visual rows hidden' && has reload-on/reloaded.txt BEFORE && has reload-on/reloaded.txt \"$branch main\""
+check "reload-on: footer Git polling runs after /reload (file added just before it is counted)" "grep -q '4Δ' reload-on/reloaded.txt"
+check "reload-off: after /reload every part is Pi's own" "! has reload-off/reloaded.txt 'pi v' && ! has reload-off/reloaded.txt 'middle visual rows hidden' && ! has reload-off/reloaded.txt BEFORE && ! has reload-off/reloaded.txt \"$branch\""
+check "reload-off: tool rows after /reload match native, colours included" "diff -q <(tools native/resumed.ansi) <(tools reload-off/reloaded.ansi) >/dev/null"
 check "no stderr from Pi in any run" "! cat */stderr.log | grep -q ."
 exit $fail

@@ -66,13 +66,14 @@ class CleanEditor extends CustomEditor {
 
   override setWorkingStatusIndicator(indicator: Parameters<CustomEditor["setWorkingStatusIndicator"]>[0]): void {
     // Keep Pi's animation and lifecycle, but collapse the verbose status to one stable label.
+    const ui = this.ctx.ui;
     super.setWorkingStatusIndicator(indicator && new Proxy(indicator, {
       get(target, property) {
         if (property === "renderInBorder" || property === "renderSpinnerInBorder") {
           return (width: number) => {
             const spinner = stripTerminalSequences(target.renderSpinnerInBorder(width));
             const text = property === "renderInBorder" ? `${spinner}${spinner ? " " : ""}working` : spinner;
-            return `\x1b[97m${truncateToWidth(text, width, "")}\x1b[0m`;
+            return ui.theme.fg("text", truncateToWidth(text, width, ""));
           };
         }
         return Reflect.get(target, property, target);
@@ -129,7 +130,7 @@ export function buildHeader(theme: Theme): string[] {
 
 export function installHeader(ctx: ExtensionContext): void {
   ctx.ui.setHeader((_tui, theme) => ({
-    render: () => buildHeader(theme),
+    render: (width: number) => buildHeader(theme).map((line) => truncateToWidth(line, width, "")),
     invalidate() {},
   }));
 }

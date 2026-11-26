@@ -4,7 +4,8 @@ import { load, pi, theme, tui } from "./pi.mjs";
 
 const { default: extension, readConfig } = await load("../index.ts");
 const { BashCommandPreview } = await load("../src/bash.ts");
-const { DiffPanel } = await load("../src/edit-write.ts");
+const definitionsWrappers = await load("../src/edit-write.ts");
+const { DiffPanel } = definitionsWrappers;
 const { stripTerminalSequences, visibleWidth } = tui;
 
 const definitions = {
@@ -158,4 +159,25 @@ test("unrelated tools and unknown tools pass through", () => {
   assert.equal(resolver("mcp__x", () => undefined), undefined);
   const read = { renderCall() {} };
   assert.equal(resolver("read", () => read), read);
+});
+
+test("edit/write wrappers compose with another resolver's renderers without throwing", () => {
+  const { wrapEdit } = definitionsWrappers;
+  const foreign = {
+    renderCall: () => new tui.Text("foreign call", 0, 0),
+    renderResult: () => new tui.Text("foreign result", 0, 0),
+  };
+  const row = new pi.ToolExecutionComponent("edit", "t", { path: "a.ts", edits: [] }, { showImages: false },
+    wrapEdit(foreign), { requestRender() {} }, "/tmp");
+  row.updateResult({ content: [{ type: "text", text: "ok" }], details: { diff: "+1 x" } });
+  const text = plain(row);
+  assert.match(text, /foreign call/, "foreign call renderer kept, not replaced by Pi's text fallback");
+  assert.match(text, /foreign result/);
+});
+
+test("write: streaming call without content yet shows no error; a finished call without content does", () => {
+  const streaming = make(all, "write", { path: "a.ts" });
+  assert.doesNotMatch(plain(streaming), /invalid content/);
+  streaming.setArgsComplete();
+  assert.match(plain(streaming), /invalid content/);
 });

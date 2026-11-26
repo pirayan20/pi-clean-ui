@@ -5,6 +5,7 @@ import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { createRequire } from "node:module";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 function findPi() {
   const candidates = [process.env.PI_PACKAGE_DIR];
@@ -31,11 +32,11 @@ const jiti = createJiti(import.meta.url, {
   },
 });
 
-export const load = (path) => jiti.import(new URL(path, import.meta.url).pathname);
+export const load = (path) => jiti.import(fileURLToPath(new URL(path, import.meta.url)));
 export const pi = await import(join(piRoot, "dist/index.js"));
 export const tui = await import(require.resolve("@earendil-works/pi-tui"));
 export const piVersion = JSON.parse(readFileSync(join(piRoot, "package.json"), "utf8")).version;
 pi.initTheme("dark", false);
 export const { theme } = await import(join(piRoot, "dist/modes/interactive/theme/theme.js"));
 export const keyHint = (_id, description) => `ctrl+o ${description}`;
-export const packageRoot = dirname(dirname(new URL(import.meta.url).pathname));
+export const packageRoot = dirname(dirname(fileURLToPath(import.meta.url)));

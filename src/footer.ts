@@ -161,6 +161,13 @@ export function installFooter(ctx: ExtensionContext, pi: ExtensionAPI, options: 
   const mine = generation;
   const cwd = ctx.cwd;
   let gitInfo = emptyGitInfo();
+  let requestRender = () => {};
+  // Redraw only when Git state changed; nothing else repaints the footer while Pi is idle.
+  const setGitInfo = (next: GitInfo) => {
+    if (generation !== mine || JSON.stringify(next) === JSON.stringify(gitInfo)) return;
+    gitInfo = next;
+    requestRender();
+  };
 
   const refresh = async () => {
     const git = (args: string[], timeout: number) => pi.exec("git", args, { cwd, timeout });
@@ -173,18 +180,19 @@ export function installFooter(ctx: ExtensionContext, pi: ExtensionAPI, options: 
       ]);
       if (generation !== mine) return;
       if (status.code !== 0) {
-        gitInfo = emptyGitInfo();
+        setGitInfo(emptyGitInfo());
         return;
       }
       const next = parseGitStatus(status.stdout, stash.code === 0 && stash.stdout.trim().length > 0);
       const diff = parseShortstat(`${unstaged.stdout}\n${staged.stdout}`);
-      gitInfo = { ...next, changed: Math.max(next.changed, diff.changed), insertions: diff.insertions, deletions: diff.deletions };
+      setGitInfo({ ...next, changed: Math.max(next.changed, diff.changed), insertions: diff.insertions, deletions: diff.deletions });
     } catch {
-      if (generation === mine) gitInfo = emptyGitInfo();
+      setGitInfo(emptyGitInfo());
     }
   };
 
   ctx.ui.setFooter((tui, theme, footerData) => {
+    requestRender = () => tui.requestRender();
     const unsubscribe = footerData.onBranchChange(() => {
       if (generation !== mine) return;
       void refresh().then(() => tui.requestRender());
@@ -249,4 +257,5 @@ export function installFooter(ctx: ExtensionContext, pi: ExtensionAPI, options: 
   timer = setInterval(() => {
     if (generation === mine) void refresh();
   }, 5000);
+  timer.unref?.();
 }

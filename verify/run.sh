@@ -3,20 +3,25 @@
 # bash/write/edit session and save terminal captures plus PNG screenshots.
 #
 # Usage: verify/run.sh <scenario> <mode> [cleanUi-json]
+#   RELOAD_TO=<cleanUi-json>: after the resumed screen, write this config, change a fixture file, run /reload,
+#   and capture "reloaded" (after the Git poll had time to run).
 #   mode: native     no UI extensions (Pi defaults)
 #         baseline   the extensions listed in OLD_UI (space-separated paths) loaded with -e
 #         local      pi install <this repo>
 #         git        pi install git:git://localhost/... from a local git daemon serving committed HEAD
-# Output goes to $OUT/<scenario> (default OUT=/tmp/pcu). Paths there are generic on purpose:
-# the native footer and startup lines print the working directory.
+# Output goes to $OUT/<scenario>; without OUT a fresh /tmp/pcu.XXXXXX is made. Paths there are generic on
+# purpose: the native footer and startup lines print the working directory. tmux runs on its own socket
+# ($PCU_SOCKET, default pcu-<pid>), so other tmux servers are never touched.
 set -euo pipefail
 
 scenario=$1 mode=$2 clean_ui=${3:-}
 repo=$(cd "$(dirname "$0")/.." && pwd)
-out=${OUT:-/tmp/pcu}/$scenario
+OUT=${OUT:-$(mktemp -d /tmp/pcu.XXXXXX)}
+out=$OUT/$scenario
 pi_bin=${PI_BIN:-pi}
 chrome=${CHROME:-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"}
-tmux_cmd=(tmux -L pcu -f "$(dirname "$0")/tmux.conf")
+socket=${PCU_SOCKET:-pcu-$$}
+tmux_cmd=(tmux -L "$socket" -f "$(dirname "$0")/tmux.conf")
 session=pcu-$scenario
 
 rm -rf "$out"
@@ -96,7 +101,17 @@ launch --continue
 wait_for "Done: ran bash"
 sleep 1
 shot resumed
+
+if [ -n "${RELOAD_TO:-}" ]; then
+  node -e 'const fs=require("fs"),[f,c]=process.argv.slice(1),s=JSON.parse(fs.readFileSync(f));s.cleanUi=JSON.parse(c);fs.writeFileSync(f,JSON.stringify(s,null,2))' \
+    "$out/agent/settings.json" "$RELOAD_TO"
+  printf 'notes\n' > "$out/demo-project/notes.txt"
+  "${tmux_cmd[@]}" send-keys -t "$session" "/reload" Enter
+  sleep 8
+  shot reloaded
+fi
 "${tmux_cmd[@]}" kill-session -t "$session"
+[ -n "${PCU_SOCKET:-}" ] || "${tmux_cmd[@]}" kill-server 2>/dev/null || true
 
 # What the tools actually did, independent of how they were drawn.
 {

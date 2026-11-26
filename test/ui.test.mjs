@@ -143,3 +143,53 @@ test("footer: a refresh queued before shutdown does not touch the stale session"
     globalThis.setInterval = realSetInterval;
   }
 });
+
+test("header fits narrow terminals", async () => {
+  const run = start(undefined);
+  let header;
+  run.ctx.ui.setHeader = (factory) => { header = factory({}, identity); };
+  await run.handlers.get("session_start")({}, run.ctx);
+  for (const width of [1, 10, 30, 80]) {
+    assert.ok(header.render(width).every((line) => visibleWidth(line) <= width), `overflow at ${width}`);
+  }
+  await run.handlers.get("session_shutdown")();
+});
+
+test("working label uses the theme, not a fixed terminal colour", async () => {
+  const run = start(undefined);
+  const colored = { ...identity, fg: (color, text) => `<${color}>${text}` };
+  run.ctx.ui.theme = colored;
+  await run.handlers.get("session_start")({}, run.ctx);
+  run.calls.editor.setWorkingStatusIndicator({ renderInBorder: () => "x", renderSpinnerInBorder: () => "⠋" });
+  const top = run.calls.editor.render(200)[0];
+  assert.match(top, /<text>⠋ working/);
+  assert.doesNotMatch(top, /\x1b\[97m/);
+  await run.handlers.get("session_shutdown")();
+});
+
+test("footer redraws when a background Git refresh changes the state", async () => {
+  let execs = 0;
+  let renders = 0;
+  const handlers = new Map();
+  let factory;
+  extension({
+    registerToolRenderer() {}, getSettings: () => ({}), on: (e, h) => handlers.set(e, h), getThinkingLevel: () => "off",
+    exec: async (_cmd, args) => {
+      execs += 1;
+      if (args.includes("status")) return { code: 0, stdout: "# branch.head main\n1 .M N... 1 1 1 a b README.md\n", stderr: "" };
+      return { code: 1, stdout: "", stderr: "" };
+    },
+  });
+  const ctx = { hasUI: true, cwd: "/work/demo", model: undefined, getContextUsage: () => undefined,
+    ui: { theme: identity, setHeader() {}, setEditorComponent() {}, setFooter(f) { factory = f; } } };
+  await handlers.get("session_start")({}, ctx);
+  const component = factory({ requestRender() { renders += 1; } }, identity, {
+    onBranchChange: () => () => {}, getGitBranch: () => "main", getExtensionStatuses: () => new Map(),
+  });
+  for (let i = 0; i < 20 && renders === 0; i++) await new Promise((r) => setTimeout(r, 5));
+  assert.ok(execs > 0);
+  assert.equal(renders, 1, "one redraw after the first refresh found a change");
+  assert.match(stripTerminalSequences(component.render(100)[0]), /\[!\]/);
+  component.dispose();
+  await handlers.get("session_shutdown")();
+});

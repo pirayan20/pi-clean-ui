@@ -86,7 +86,7 @@ class DimBashOutput {
     const to = this.theme.getFgAnsi("dim");
     const color = from + "|" + to;
     if (this.cache?.width === width && this.cache.color === color) return this.cache.lines;
-    const lines = this.original.render(width).map(line => line.replaceAll(from, to));
+    const lines = this.original.render(width).map(line => (from ? line.replaceAll(from, to) : line));
     this.cache = { width, color, lines };
     return lines;
   }

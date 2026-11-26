@@ -5,7 +5,7 @@ A cleaner terminal UI for [Pi](https://pi.dev). One extension, five independent 
 | Switch | Default | What it changes | When off |
 |---|---|---|---|
 | `header` | on | Small pixel-mark banner with the Pi version and two key hints | Pi's built-in header |
-| `editor` | on | Editor frame with model, provider, thinking level and extension statuses in the top border; a compact `working` spinner | Pi's built-in editor |
+| `editor` | on | Editor frame with model, provider and thinking level in the top border; a compact `working` spinner | Pi's built-in editor |
 | `footer` | on | One-line footer: folder, Git branch, status flags, diff counts, context usage bar | Pi's built-in footer |
 | `bash` | **off** | Bash calls show `$ command` with long commands folded to their first and last two rows; output is dimmed | Pi's built-in Bash display |
 | `editWrite` | **off** | Numbered edit and write panels, side-by-side before/after for edits on wide terminals | Pi's built-in edit/write display |
@@ -31,7 +31,7 @@ From Git:
 pi install git:github.com/<owner>/pi-clean-ui
 ```
 
-Pin a tag or commit with `@<ref>` at the end of the Git source. Add `-l` to install for the current project only (written to `.pi/settings.json`).
+Pin a tag or commit with `@<ref>` at the end of the Git source. Add `-l` to install for the current project only (written to `.pi/settings.json`). Pi reads a project's `.pi/settings.json`, including its packages and any `cleanUi` key there, only after you trust that project.
 
 To try it for one run without changing settings:
 
@@ -63,7 +63,7 @@ Keep only the footer:
 
 Values that are not `true` or `false` are ignored. Run `/reload` or restart Pi after changing settings.
 
-When the editor is off, the footer also shows the model and extension statuses (from `ctx.ui.setStatus`).
+Extension statuses (from `ctx.ui.setStatus`) follow the footer. With both editor and footer on, they show in the editor's top border. With the editor off, this footer shows them next to the Git state, along with the model. With the footer off, Pi's own footer shows them and the editor frame shows none.
 
 ## Notes
 

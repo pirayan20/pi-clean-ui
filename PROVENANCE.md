@@ -18,4 +18,4 @@ Source state at port time: configuration repository commit `444d970`, plus the u
 - `src/edit-write.ts` and `src/bash.ts` call Pi's public APIs (`highlightCode`, `getLanguageFromPath`, the built-in tool renderers through `next()`) and copy no Pi source.
 - `verify/scripted-provider.ts` uses Pi's exported faux provider from `@earendil-works/pi-ai`.
 
-Pi is MIT licensed. That licence covers Pi, not this package. This package has not chosen a licence yet.
+This package is released under the MIT licence (see LICENSE), chosen by the author for their own cleared code. Pi is also MIT licensed, but Pi's licence covers Pi, not this package. No third-party source is copied into this package, so no third-party notices are bundled. The footer uses Nerd Font icon code points as plain characters; no font files are included.

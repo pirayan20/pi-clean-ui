@@ -2,11 +2,27 @@
   "name": "pi-clean-ui",
   "version": "0.1.0",
   "description": "A cleaner Pi TUI: compact banner, editor frame with model metadata, Git footer, and opt-in Bash/edit/write display.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pirayan20/pi-clean-ui.git"
+  },
   "type": "module",
-  "keywords": ["pi-package"],
-  "files": ["index.ts", "src", "README.md", "PROVENANCE.md", "CHANGELOG.md"],
+  "keywords": [
+    "pi-package"
+  ],
+  "files": [
+    "index.ts",
+    "src",
+    "README.md",
+    "PROVENANCE.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
   "pi": {
-    "extensions": ["./index.ts"]
+    "extensions": [
+      "./index.ts"
+    ]
   },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "*",

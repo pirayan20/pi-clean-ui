@@ -28,7 +28,7 @@ pi install /path/to/pi-clean-ui
 From Git:
 
 ```bash
-pi install git:github.com/<owner>/pi-clean-ui
+pi install git:github.com/pirayan20/pi-clean-ui
 ```
 
 Pin a tag or commit with `@<ref>` at the end of the Git source. Add `-l` to install for the current project only (written to `.pi/settings.json`). Pi reads a project's `.pi/settings.json`, including its packages and any `cleanUi` key there, only after you trust that project.
@@ -82,3 +82,7 @@ The tests load the package through Pi's own `jiti`, found from `PI_PACKAGE_DIR`,
 `verify/run.sh` starts a real Pi TUI in tmux with a throwaway profile and fixture project under `/tmp/pcu`, drives Bash, write and edit calls through a scripted model (`verify/scripted-provider.ts`, built on Pi's faux provider), resumes the session, and saves terminal captures and PNG screenshots. It needs tmux, Node and Google Chrome. Modes: `native` (no UI extensions), `baseline` (extensions listed in `OLD_UI`), `local`, and `git` (served from a local `git daemon`). `verify/matrix.sh` runs each switch alone, all on, defaults, all off, native and baseline, then `verify/compare.sh` checks the captures: all-off matches native, tool rows match the baseline byte for byte, each switch changes only its own part, and the tools changed the fixture files the same way with and without the package.
 
 See [PROVENANCE.md](PROVENANCE.md) for where the code came from.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

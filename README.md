@@ -1,6 +1,22 @@
 # pi-clean-ui
 
-A cleaner terminal UI for [Pi](https://pi.dev). One extension, five independent switches:
+A cleaner terminal UI for [Pi](https://pi.dev).
+
+## Preview
+
+Default settings: banner, editor frame and Git footer, with Pi's own tool rows.
+
+![Default look: banner, Pi's tool rows, editor frame and Git footer](docs/images/default.png)
+
+With `"cleanUi": { "bash": true, "editWrite": true }`: folded Bash commands, numbered write rows and a before/after edit view.
+
+![Tool display on: folded Bash, numbered write, before/after edit](docs/images/tool-display.png)
+
+Both screenshots come from a real Pi 1.6.0 session driven by the scripted model in `verify/`.
+
+## Switches
+
+One extension, five independent switches:
 
 | Switch | Default | What it changes | When off |
 |---|---|---|---|

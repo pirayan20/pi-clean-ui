@@ -1,0 +1,84 @@
+# pi-clean-ui
+
+A cleaner terminal UI for [Pi](https://pi.dev). One extension, five independent switches:
+
+| Switch | Default | What it changes | When off |
+|---|---|---|---|
+| `header` | on | Small pixel-mark banner with the Pi version and two key hints | Pi's built-in header |
+| `editor` | on | Editor frame with model, provider, thinking level and extension statuses in the top border; a compact `working` spinner | Pi's built-in editor |
+| `footer` | on | One-line footer: folder, Git branch, status flags, diff counts, context usage bar | Pi's built-in footer |
+| `bash` | **off** | Bash calls show `$ command` with long commands folded to their first and last two rows; output is dimmed | Pi's built-in Bash display |
+| `editWrite` | **off** | Numbered edit and write panels, side-by-side before/after for edits on wide terminals | Pi's built-in edit/write display |
+
+The tool display switches only change how calls are drawn. Bash, edit and write still run as Pi's own tools, with the same arguments, errors and results.
+
+## Requirements
+
+- Pi 1.6.0 or newer. The tool display uses `pi.registerToolRenderer`, added in 1.6.0.
+- A [Nerd Font](https://www.nerdfonts.com) for the footer's folder and branch icons. Without one they show as blank or box characters.
+
+## Install
+
+From a local checkout:
+
+```bash
+pi install /path/to/pi-clean-ui
+```
+
+From Git:
+
+```bash
+pi install git:github.com/<owner>/pi-clean-ui
+```
+
+Pin a tag or commit with `@<ref>` at the end of the Git source. Add `-l` to install for the current project only (written to `.pi/settings.json`).
+
+To try it for one run without changing settings:
+
+```bash
+pi -e /path/to/pi-clean-ui
+```
+
+Remove it with `pi remove <same source>`.
+
+## Configure
+
+Add a `cleanUi` object to `~/.pi/agent/settings.json` (or a project's `.pi/settings.json`). List only the switches you want to change. With no `cleanUi` key you get the banner, editor and footer, and Pi's own tool display.
+
+Turn on the tool display too:
+
+```json
+{
+  "cleanUi": { "bash": true, "editWrite": true }
+}
+```
+
+Keep only the footer:
+
+```json
+{
+  "cleanUi": { "header": false, "editor": false }
+}
+```
+
+Values that are not `true` or `false` are ignored. Run `/reload` or restart Pi after changing settings.
+
+When the editor is off, extension statuses (from `ctx.ui.setStatus`) move into the footer line.
+
+## Notes
+
+- The editor replaces Pi's editor component. If another extension also replaces the editor, the one loaded last wins.
+- The footer runs four read-only `git` commands every 5 seconds and on branch changes (`--no-optional-locks`, so it does not take the index lock).
+
+## Develop
+
+```bash
+npm test            # node --test against the Pi install on this machine
+verify/run.sh all local '{"bash":true,"editWrite":true}'
+```
+
+The tests load the package through Pi's own `jiti`, found from `PI_PACKAGE_DIR`, the managed install under `~/.pi/agent/install`, or `npm root -g`.
+
+`verify/run.sh` starts a real Pi TUI in tmux with a throwaway profile and fixture project under `/tmp/pcu`, drives Bash, write and edit calls through a scripted model (`verify/scripted-provider.ts`, built on Pi's faux provider), resumes the session, and saves terminal captures and PNG screenshots. It needs tmux, Node and Google Chrome. Modes: `native` (no UI extensions), `baseline` (extensions listed in `OLD_UI`), `local`, and `git`.
+
+See [PROVENANCE.md](PROVENANCE.md) for where the code came from.

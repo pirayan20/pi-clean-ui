@@ -4,7 +4,7 @@ A cleaner terminal UI for [Pi](https://pi.dev).
 
 ## Preview
 
-<details>
+<details open>
 <summary>Screenshots: default look and opt-in tool display</summary>
 
 <table>
